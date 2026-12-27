@@ -79,7 +79,7 @@ def _find_python_312():
 
 def discover():
     results = []
-    for nb_path in sorted(EXERCISES.glob("*/notebook_*.ipynb")):
+    for nb_path in sorted(EXERCISES.glob("*/notebook*.ipynb")):
         pip_line, import_src = _extract_pip_and_imports(nb_path)
         if pip_line and import_src:
             variant = nb_path.stem.replace("notebook_", "")
