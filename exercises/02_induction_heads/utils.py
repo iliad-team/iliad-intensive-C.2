@@ -111,7 +111,7 @@ def test_logit_attribution(fn, model):
     # Verify against reference
     results_ref = torch.stack([cache[f"blocks.{i}.attn.hook_result"] for i in range(n_layers)], dim=1)
     results_ref = results_ref[3]
-    logits_ref = model.unembed(results_ref)
+    logits_ref = results_ref @ model.W_U
     next_token = tokens[0, 4]
     expected = logits_ref[:, :, next_token]
     if not torch.allclose(result, expected, atol=1e-4):
