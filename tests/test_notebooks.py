@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 EXERCISES = ROOT / "exercises"
 
 SLOW_TIMEOUT = 600
-FAST_TIMEOUT = 120
+FAST_TIMEOUT = 1800  # the last cell of 03_feature_viz takes 10 to 20 minutes on two CPU threads
 
 SLOW_IMPORTS = {"transformer_lens", "circuitsvis"}
 
@@ -27,8 +27,8 @@ SLOW_IMPORTS = {"transformer_lens", "circuitsvis"}
 def discover_exercises():
     """Find all exercise notebooks."""
     results = []
-    # exercises/*/notebook_*.ipynb (e.g. logit_lens normal/hard)
-    for nb_path in sorted(EXERCISES.glob("*/notebook_*.ipynb")):
+    # exercises/*/notebook.ipynb or notebook_*.ipynb (e.g. logit_lens normal/hard)
+    for nb_path in sorted(EXERCISES.glob("*/notebook*.ipynb")):
         d = nb_path.parent
         variant = nb_path.stem.replace("notebook_", "")
         label = f"{d.name}/{variant}"

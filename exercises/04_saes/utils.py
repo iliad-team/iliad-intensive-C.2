@@ -224,7 +224,7 @@ def score_sae(sae, activations, l0_budget=50, batch_size=1024):
         x_hat = sae.decode(z)
         l0 = (z > 0).float().sum(dim=-1).mean().item()
         mse = (batch - x_hat).pow(2).mean().item()
-        fvu = mse / batch.var().item()
+        fvu = mse / batch.var(dim=0).mean().item()
         dead_frac = ((z > 0).any(dim=0) == False).float().mean().item()
 
     penalty = max(0, (l0 - l0_budget) / l0_budget)
