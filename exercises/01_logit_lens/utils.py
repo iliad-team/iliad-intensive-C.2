@@ -21,6 +21,13 @@ def test_get_residual_streams(fn, model):
     if result.abs().sum() == 0:
         print("FAIL (all zeros, did you forget to extract activations?)")
         return
+
+    # Verify against the cache
+    _, cache = model.run_with_cache(tokens, remove_batch_dim=True)
+    for layer in range(n_layers):
+        if not torch.allclose(result[:, layer], cache["resid_post", layer], atol=1e-3):
+            print(f"FAIL (entry {layer} should be the residual stream after layer {layer})")
+            return
     print("PASS")
 
 
@@ -51,6 +58,10 @@ def test_logit_lens(fn, model):
     last_layer_kl = kl_divs[:, -1]
     if not torch.allclose(last_layer_kl, torch.zeros_like(last_layer_kl), atol=1e-3):
         print(f"FAIL (KL divergence at last layer should be ~0, got max {last_layer_kl.max():.4f})")
+        return
+    # After the last layer, the lens shows the model's own prediction
+    if not torch.equal(top_tokens[:, -1], model(tokens)[0].argmax(dim=-1)):
+        print("FAIL (top tokens at the last layer should be the model's own predictions; did you apply ln_final?)")
         return
     print("PASS")
 
