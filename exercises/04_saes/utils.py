@@ -151,6 +151,15 @@ def test_jumprelu_sae(cls, activations, device):
                 print(f"FAIL (active feature value {min_active:.4f} < threshold {min_threshold:.4f})")
                 return
 
+    # Verify loss computation
+    mse = (batch - x_hat).pow(2).mean()
+    pre = (batch - sae.b_dec) @ sae.W_enc.T + sae.b_enc
+    l0_proxy = torch.sigmoid(50.0 * (pre - threshold)).sum(dim=-1).mean()
+    expected_loss = mse + 1e-3 * l0_proxy
+    if not torch.allclose(loss, expected_loss, atol=1e-4):
+        print(f"FAIL (loss={loss.item():.4f}, expected MSE + l0_coeff * L0_proxy={expected_loss.item():.4f})")
+        return
+
     print("PASS")
 
 
@@ -177,6 +186,12 @@ def test_train_sae(train_fn, sae_cls, activations, device):
     late = sum(losses[-10:]) / 10
     if late >= early:
         print(f"FAIL (loss should decrease: early avg={early:.4f}, late avg={late:.4f})")
+        return
+
+    # Check that the decoder columns were kept at unit norm
+    col_norms = sae.W_dec.detach().norm(dim=0)
+    if not torch.allclose(col_norms, torch.ones_like(col_norms), atol=1e-2):
+        print(f"FAIL (decoder columns should have norm 1 after training, got {col_norms.min():.3f} to {col_norms.max():.3f}; call sae.normalize_decoder() at every step)")
         return
 
     print("PASS")
